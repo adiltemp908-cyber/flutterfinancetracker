@@ -4,7 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
-import '../../logic/expense_bloc/expense_cubit.dart';
+import '../../logic/expense_bloc/expense_bloc.dart';
+import '../../logic/expense_bloc/expense_event.dart';
 import '../widgets/category_selector.dart';
 
 class AddEditScreen extends StatefulWidget {
@@ -59,7 +60,7 @@ class _AddEditScreenState extends State<AddEditScreen> {
   void _save() {
     _hideKeyboard();
     if (_formKey.currentState!.validate()) {
-      context.read<ExpenseCubit>().save(Transaction(
+      context.read<ExpenseBloc>().add(ExpenseSaved(Transaction(
             id: widget.existing?.id ??
                 DateTime.now().microsecondsSinceEpoch.toString(),
             title: _title.text.trim(),
@@ -67,7 +68,7 @@ class _AddEditScreenState extends State<AddEditScreen> {
             isIncome: _isIncome,
             category: _isIncome ? Category.income : _category,
             date: _date,
-          ));
+          )));
       Navigator.of(context).pop();
     } else {
       _scroll.animateTo(0,

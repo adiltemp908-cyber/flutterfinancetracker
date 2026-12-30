@@ -5,7 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
-import '../../logic/expense_bloc/expense_cubit.dart';
+import '../../logic/expense_bloc/expense_bloc.dart';
+import '../../logic/expense_bloc/expense_event.dart';
 import '../../logic/expense_bloc/expense_state.dart';
 import '../widgets/balance_card.dart';
 import '../widgets/category_chip_bar.dart';
@@ -22,19 +23,20 @@ class HomeScreen extends StatelessWidget {
           builder: (_) => AddEditScreen(existing: existing)));
 
   void _delete(BuildContext context, Transaction t) {
-    final cubit = context.read<ExpenseCubit>();
-    cubit.delete(t.id);
+    final bloc = context.read<ExpenseBloc>();
+    bloc.add(ExpenseDeleted(t.id));
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(
         content: const Text('Transaction deleted'),
-        action: SnackBarAction(label: 'Undo', onPressed: () => cubit.save(t)),
+        action: SnackBarAction(
+            label: 'Undo', onPressed: () => bloc.add(ExpenseSaved(t))),
       ));
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<ExpenseCubit>();
+    final bloc = context.read<ExpenseBloc>();
     final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -53,10 +55,11 @@ class HomeScreen extends StatelessWidget {
               onSelected: (action) => action(),
               itemBuilder: (_) => [
                 PopupMenuItem(
-                    value: () => cubit.load(simulateError: true),
+                    value: () => bloc
+                        .add(const ExpenseLoadRequested(simulateError: true)),
                     child: const Text('Show error state')),
                 PopupMenuItem(
-                    value: cubit.clearAll,
+                    value: () => bloc.add(const ExpenseCleared()),
                     child: const Text('Delete all data')),
               ],
             ),
@@ -75,24 +78,25 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               sliver: SliverList.list(
                 children: [
-                  BlocSelector<ExpenseCubit, ExpenseState, (double, double)>(
+                  BlocSelector<ExpenseBloc, ExpenseState, (double, double)>(
                     selector: (s) =>
                         (s.total(isIncome: true), s.total(isIncome: false)),
                     builder: (_, totals) =>
                         BalanceCard(income: totals.$1, expense: totals.$2),
                   ),
                   const SizedBox(height: 16),
-                  BlocSelector<ExpenseCubit, ExpenseState, Category?>(
+                  BlocSelector<ExpenseBloc, ExpenseState, Category?>(
                     selector: (s) => s.filter,
                     builder: (_, filter) => CategoryChipBar(
-                        selected: filter, onSelected: cubit.setFilter),
+                        selected: filter,
+                        onSelected: (c) => bloc.add(ExpenseFilterChanged(c))),
                   ),
                   const SizedBox(height: 12),
                   const SearchField(),
                 ],
               ),
             ),
-            BlocBuilder<ExpenseCubit, ExpenseState>(
+            BlocBuilder<ExpenseBloc, ExpenseState>(
               builder: (context, state) {
                 final visible = state.visible;
                 if (visible.isEmpty) {

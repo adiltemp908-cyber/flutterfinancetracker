@@ -1,5 +1,5 @@
 import 'package:finance_tracker/data/repositories/expense_repository.dart';
-import 'package:finance_tracker/logic/expense_bloc/expense_cubit.dart';
+import 'package:finance_tracker/logic/expense_bloc/expense_bloc.dart';
 import 'package:finance_tracker/ui/screens/add_edit_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,7 +9,7 @@ void main() {
   testWidgets('Add form validates amount and title', (tester) async {
     await tester.pumpWidget(
       BlocProvider(
-        create: (_) => ExpenseCubit(ExpenseRepository()),
+        create: (_) => ExpenseBloc(ExpenseRepository()),
         child: const MaterialApp(home: AddEditScreen()),
       ),
     );

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/category.dart';
 import '../../data/models/transaction.dart';
-import '../../logic/expense_bloc/expense_cubit.dart';
+import '../../logic/expense_bloc/expense_bloc.dart';
 import '../widgets/category_bar.dart';
 import '../widgets/status_view.dart';
 
@@ -36,7 +36,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
         body: StatusView(
           builder: (context) {
             final expenses = context
-                .watch<ExpenseCubit>()
+                .watch<ExpenseBloc>()
                 .state
                 .items
                 .where((t) => !t.isIncome && _inPeriod(t));
